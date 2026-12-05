@@ -1,0 +1,16 @@
+{
+  "name": "Calendario de trabajo",
+  "short_name": "Calendario",
+  "description": "Jornada anual, vacaciones y días libres",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "lang": "es",
+  "background_color": "#f6e9ef",
+  "theme_color": "#be185d",
+  "icons": [
+    { "src": "icono-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any maskable" },
+    { "src": "icono-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any maskable" }
+  ]
+}
