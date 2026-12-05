@@ -5,8 +5,8 @@
   const SEGUNDOS_BLOQUEO = 60;
   const MESES = ["Enero", "Febrero", "Marzo", "Abril", "Mayo", "Junio", "Julio", "Agosto", "Septiembre", "Octubre", "Noviembre", "Diciembre"];
   const LETRA = { VACACIONES: "V", LIBRE: "L", FESTIVO: "F", FESTIVO_TRABAJADO: "F", PERMISO: "P", HORAS_BOLSA: "H", NO_DISFRUTADO: "N", SABADO_LIBRE: "S" };
-  const CORTO = { VACACIONES: "Vacaciones", LIBRE: "Día libre", FESTIVO: "Festivo", FESTIVO_TRABAJADO: "Festivo trabajado", PERMISO: "Permiso o baja", NO_DISFRUTADO: "No disfrutado", HORAS_BOLSA: "Horas año pasado" };
-  const PINCELES = ["VACACIONES", "LIBRE", "FESTIVO", "FESTIVO_TRABAJADO", "PERMISO", "NO_DISFRUTADO", "HORAS_BOLSA"];
+  const CORTO = { VACACIONES: "Vacaciones", LIBRE: "Día libre", FESTIVO: "Festivo", FESTIVO_TRABAJADO: "Festivo trabajado", PERMISO: "Permiso o baja", NO_DISFRUTADO: "No disfrutado", HORAS_BOLSA: "Horas año pasado", TRABAJADO: "Trabajado" };
+  const PINCELES = ["VACACIONES", "LIBRE", "FESTIVO", "FESTIVO_TRABAJADO", "PERMISO", "NO_DISFRUTADO", "HORAS_BOLSA", "TRABAJADO"];
 
   // ---- Datos guardados ----
   function cargar() {
@@ -53,7 +53,13 @@
   // ---- Acciones ----
   function marcar(fecha) {
     if (!desbloqueado || !pincel) return;
-    if (pincel === "NORMAL") delete datos.marcas[fecha];
+    if (pincel === "NORMAL") {
+      // Borrar: si el día tiene una marca, se quita (vuelve a lo de serie).
+      // Si no tiene marca pero es un sábado libre o un festivo de serie, pasa a ser un día normal de trabajo.
+      const deSerie = R.tipoPorDefecto(fecha, datos.cfg);
+      if (!datos.marcas[fecha] && (deSerie === "SABADO_LIBRE" || deSerie === "FESTIVO")) datos.marcas[fecha] = "TRABAJADO";
+      else delete datos.marcas[fecha];
+    }
     else if (datos.marcas[fecha] === pincel) delete datos.marcas[fecha]; // tocar otra vez el mismo = quitar
     else datos.marcas[fecha] = pincel;
     guardar();
@@ -79,7 +85,7 @@
     const yAntes = window.scrollY;
     const cfg = datos.cfg;
     const r = R.resumen(anio, cfg, datos.marcas, hoyIso);
-    const sabLibresAnio = r.sabLibresAuto;
+    const sabLibresAnio = r.sabLibres;
 
     let meses = "";
     for (let m = 0; m < 12; m++) {
@@ -127,8 +133,8 @@
       </div>
       ${meses}
       <div class="leyenda">
-        <span><i class="t-SABADO_LIBRE"></i>Sábado libre</span><span><i class="t-DOMINGO"></i>Domingo / festivo</span><span><i class="t-VACACIONES"></i>Vacaciones</span>
-        <span><i class="t-LIBRE"></i>Día libre</span><span><i class="t-FESTIVO_TRABAJADO"></i>Festivo trabajado</span><span><i class="t-PERMISO"></i>Permiso o baja</span>
+        <span><i class="t-DOMINGO"></i>Domingo / festivo</span><span><i class="t-VACACIONES"></i>Vacaciones</span>
+        <span><i class="t-LIBRE"></i>Día libre (S = sábado libre)</span><span><i class="t-FESTIVO_TRABAJADO"></i>Festivo trabajado</span><span><i class="t-PERMISO"></i>Permiso o baja</span>
         <span><i class="t-HORAS_BOLSA"></i>Libre con horas del año pasado</span><span><i class="t-NO_DISFRUTADO"></i>No disfrutado</span>
       </div>
       <div class="barra"><div class="barra-in">${barra}</div></div>`;

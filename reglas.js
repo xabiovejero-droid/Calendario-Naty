@@ -74,7 +74,7 @@
   function resumen(anio, cfg, marcas, hoy) {
     const c = {};
     for (const k of Object.keys(ETIQUETA)) c[k] = 0;
-    let minAnio = 0, minHoy = 0, sabLibresAuto = 0, festivos = 0, libresEntreSemana = 0;
+    let minAnio = 0, minHoy = 0, sabLibresAuto = 0, sabLibres = 0, festivos = 0, libresEntreSemana = 0;
     const n = (y) => ((y % 4 === 0 && y % 100 !== 0) || y % 400 === 0 ? 366 : 365);
     for (let m = 1; m <= 12; m++) {
       for (let d = 1; d <= diasDelMes(anio, m); d++) {
@@ -83,6 +83,7 @@
         const t = marcas[f] || auto;
         c[t]++;
         if (auto === "SABADO_LIBRE") sabLibresAuto++;
+        if (dow(f) === 5 && (t === "SABADO_LIBRE" || t === "LIBRE")) sabLibres++;
         if (t === "LIBRE" && dow(f) < 5) libresEntreSemana++;
         // un festivo no puede caer en domingo
         if ((t === "FESTIVO" || t === "FESTIVO_TRABAJADO") && dow(f) !== 6) festivos++;
@@ -103,6 +104,7 @@
       festivosTrabajados: c.FESTIVO_TRABAJADO,
       libresEntreSemana,
       sabLibresAuto,
+      sabLibres,
       noDisfrutados: c.NO_DISFRUTADO,
       diasAnio: n(anio),
     };
